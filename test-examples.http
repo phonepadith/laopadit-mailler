@@ -1,0 +1,104 @@
+### Test Laopadit Mailler API
+### You can use this file with REST Client extension in VS Code
+
+### Health Check
+GET http://localhost:3001/api/email/health
+x-api-key: laopadit@2025
+
+###
+
+### Root endpoint
+GET http://localhost:3001/
+
+###
+
+### Send a simple text email
+POST http://localhost:3001/api/email/send
+Content-Type: application/json
+x-api-key: laopadit@2025
+
+{
+  "to": "recipient@example.com",
+  "subject": "Test Email from Laopadit Mailler",
+  "text": "This is a test email sent from the Laopadit Mailler API."
+}
+
+###
+
+### Send an HTML email
+POST http://localhost:3001/api/email/send
+Content-Type: application/json
+x-api-key: laopadit@2025
+
+{
+  "to": "recipient@example.com",
+  "subject": "HTML Email Test",
+  "html": "<h1>Welcome!</h1><p>This is an <strong>HTML email</strong> with formatting.</p>"
+}
+
+###
+
+### Send verification email
+POST http://localhost:3001/api/email/verification
+Content-Type: application/json
+x-api-key: laopadit@2025
+
+{
+  "to": "user@example.com",
+  "verificationLink": "https://yourapp.com/verify?token=abc123xyz"
+}
+
+###
+
+### Send password reset email
+POST http://localhost:3001/api/email/password-reset
+Content-Type: application/json
+x-api-key: laopadit@2025
+
+{
+  "to": "user@example.com",
+  "resetLink": "https://yourapp.com/reset-password?token=xyz789abc"
+}
+
+###
+
+### Send email with CC and BCC
+POST http://localhost:3001/api/email/send
+Content-Type: application/json
+x-api-key: laopadit@2025
+
+{
+  "to": "primary@example.com",
+  "subject": "Email with CC and BCC",
+  "text": "This email has CC and BCC recipients.",
+  "cc": ["cc@example.com"],
+  "bcc": ["bcc@example.com"]
+}
+
+###
+
+### Send payment notification to admin
+POST http://localhost:3001/api/email/payment-notification
+Content-Type: application/json
+x-api-key: laopadit@2025
+
+{
+  "amount": "500.00",
+  "currency": "USD",
+  "transactionId": "TXN123456789",
+  "customerName": "John Doe",
+  "customerEmail": "customer@example.com",
+  "additionalInfo": "Monthly subscription payment"
+}
+
+###
+
+### Send minimal payment notification
+POST http://localhost:3001/api/email/payment-notification
+Content-Type: application/json
+x-api-key: laopadit@2025
+
+{
+  "amount": "100.00",
+  "currency": "LAK"
+}
