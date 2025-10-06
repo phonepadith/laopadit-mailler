@@ -1,0 +1,36 @@
+# Node modules
+node_modules
+npm-debug.log
+
+# Environment files (will be provided at runtime)
+.env.local
+.env.*.local
+
+# Git
+.git
+.gitignore
+
+# Documentation
+README.md
+test-examples.http
+
+# IDE
+.vscode
+.idea
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs
+*.log
+
+# Testing
+coverage
+.nyc_output
+
+# Misc
+*.md
+!package.json
+!package-lock.json

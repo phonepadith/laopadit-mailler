@@ -54,17 +54,60 @@ ADMIN_DASHBOARD_URL=https://super-ocr.laopadit.com/admin
 
 ## Running the Server
 
-### Development mode (with auto-restart):
+### Option 1: Using Docker (Recommended for Production)
+
+#### Prerequisites
+- Docker installed on your system
+- Docker Compose installed
+
+#### Quick Start with Docker
+```bash
+# Build and start the container
+docker-compose up -d
+
+# Check container status
+docker-compose ps
+
+# View logs
+docker-compose logs -f
+
+# Stop the container
+docker-compose down
+```
+
+#### Build Docker Image Manually
+```bash
+# Build the image
+docker build -t laopadit-mailler:latest .
+
+# Run the container
+docker run -d \
+  -p 3001:3001 \
+  --env-file .env \
+  --name laopadit-mailler-api \
+  laopadit-mailler:latest
+```
+
+#### Docker Features
+- 🐳 Lightweight Alpine-based image
+- 🔄 Automatic restart on failure
+- 💪 Health checks included
+- 📊 Log rotation configured
+- 🔒 Runs as non-root user for security
+
+### Option 2: Running Locally (Development)
+
+#### Development mode (with auto-restart):
 ```bash
 npm run dev
 ```
 
-### Production mode:
+#### Production mode:
 ```bash
 npm start
 ```
 
-The server will start on port 3000 by default (or the PORT specified in your environment variables).
+The server will start on port 3001 by default (or the PORT specified in your environment variables).
 
 ## Authentication
 
@@ -287,14 +330,20 @@ fetch('http://localhost:3000/api/email/send', {
 laopadit-mailler/
 ├── config/
 │   └── emailConfig.js       # Nodemailer configuration
+├── middleware/
+│   └── authMiddleware.js    # API key authentication
 ├── routes/
 │   └── emailRoutes.js       # API route definitions
 ├── services/
 │   └── emailService.js      # Email sending logic
 ├── .env                     # Environment variables
+├── .dockerignore           # Docker ignore rules
 ├── .gitignore              # Git ignore rules
+├── docker-compose.yml      # Docker Compose configuration
+├── Dockerfile              # Docker build instructions
 ├── package.json            # Project dependencies
 ├── server.js               # Express server setup
+├── test-examples.http      # API test examples
 └── README.md              # This file
 ```
 
@@ -314,13 +363,75 @@ Common HTTP status codes:
 - `400`: Bad request (missing or invalid parameters)
 - `500`: Server error (email sending failure, configuration issues)
 
+## Docker Deployment
+
+### Environment Variables
+The Docker setup reads from the `.env` file. Ensure it contains all required variables:
+
+```env
+# Server Configuration
+PORT=3001
+NODE_ENV=production
+
+# Security
+API_KEY=laopadit@2025
+
+# Email Configuration
+EMAIL_HOST=mail.privateemail.com
+EMAIL_PORT=587
+EMAIL_USER=no-reply@laopadit.com
+EMAIL_PASS=QWERTY@2025
+
+# Admin Configuration
+ADMIN_EMAIL=laopadit9@gmail.com
+ADMIN_CC_EMAILS=phonepadithpp@gmail.com,chindavone.bnhv@gmail.com
+ADMIN_DASHBOARD_URL=https://super-ocr.laopadit.com/admin
+```
+
+### Docker Commands
+
+```bash
+# Start the service
+docker-compose up -d
+
+# View logs
+docker-compose logs -f laopadit-mailler
+
+# Restart the service
+docker-compose restart
+
+# Stop the service
+docker-compose down
+
+# Rebuild and restart (after code changes)
+docker-compose up -d --build
+
+# Check health status
+docker inspect --format='{{json .State.Health}}' laopadit-mailler-api
+```
+
+### Health Checks
+The container includes automatic health checks that verify:
+- API is responding on port 3001
+- Health endpoint returns 200 status
+- Checks every 30 seconds
+- Marks unhealthy after 3 failed attempts
+
+### Accessing the API in Docker
+When running in Docker, access the API at:
+```
+http://localhost:3001/api/email/health
+```
+
 ## Security Considerations
 
 - Never commit `.env` file to version control
 - Use environment variables for sensitive credentials
 - Consider implementing rate limiting for production use
-- Add authentication/authorization for production endpoints
-- Use HTTPS in production
+- API key authentication is enforced on all endpoints
+- Use HTTPS in production (configure reverse proxy)
+- Docker container runs as non-root user
+- Log rotation configured to prevent disk space issues
 
 ## License
 

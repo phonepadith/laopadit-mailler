@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  laopadit-mailler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: laopadit-mailler-api
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      # Server Configuration
+      - PORT=3001
+      - NODE_ENV=production
+      
+      # Security
+      - API_KEY=${API_KEY:-laopadit@2025}
+      
+      # Email Configuration
+      - EMAIL_HOST=${EMAIL_HOST:-mail.privateemail.com}
+      - EMAIL_PORT=${EMAIL_PORT:-587}
+      - EMAIL_USER=${EMAIL_USER:-no-reply@laopadit.com}
+      - EMAIL_PASS=${EMAIL_PASS}
+      
+      # Admin Configuration
+      - ADMIN_EMAIL=${ADMIN_EMAIL:-laopadit9@gmail.com}
+      - ADMIN_CC_EMAILS=${ADMIN_CC_EMAILS:-phonepadithpp@gmail.com,chindavone.bnhv@gmail.com}
+      - ADMIN_DASHBOARD_URL=${ADMIN_DASHBOARD_URL:-https://super-ocr.laopadit.com/admin}
+    env_file:
+      - .env
+    networks:
+      - mailler-network
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3001/api/email/health', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  mailler-network:
+    driver: bridge
